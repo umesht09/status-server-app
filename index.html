@@ -1,360 +1,272 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-<title>Server Status Dashboard</title>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #e0e6ed;
+        }
 
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
 
-<style>
+        .card {
+            background: rgba(26, 31, 46, 0.8);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 16px;
+            padding: 48px 32px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.6s ease-out;
+        }
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Segoe UI',sans-serif;
-}
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-body{
-background:#050816;
-overflow-x:hidden;
-color:white;
-min-height:100vh;
-}
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
 
-#bg{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-z-index:-1;
-}
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #00d9ff 0%, #0099ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
 
-.container{
-width:95%;
-max-width:1400px;
-margin:auto;
-padding:30px;
-}
+        .subtitle {
+            font-size: 14px;
+            color: #7a8ca0;
+            letter-spacing: 0.5px;
+        }
 
-.title{
-font-size:2.8rem;
-font-weight:bold;
-text-align:center;
-margin-bottom:10px;
-background:linear-gradient(90deg,#00f5ff,#8a2be2);
--webkit-background-clip:text;
--webkit-text-fill-color:transparent;
-}
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00d9ff 0%, #0099ff 100%);
+            color: #0f1419;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
 
-.subtitle{
-text-align:center;
-opacity:.7;
-margin-bottom:40px;
-}
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 217, 255, 0.4);
+        }
 
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-gap:20px;
-margin-bottom:30px;
-}
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
 
-.card{
-background:rgba(255,255,255,0.05);
-backdrop-filter:blur(15px);
-border:1px solid rgba(255,255,255,0.08);
-border-radius:20px;
-padding:20px;
-transition:.3s;
-}
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
 
-.card:hover{
-transform:translateY(-8px);
-box-shadow:0 0 25px rgba(0,245,255,.2);
-}
+        .btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 16px;
+            height: 16px;
+            margin: -8px 0 0 -8px;
+            border: 2px solid rgba(15, 20, 25, 0.3);
+            border-top-color: #0f1419;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
 
-.card h3{
-margin-bottom:15px;
-}
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
 
-.btn{
-width:100%;
-padding:14px;
-border:none;
-border-radius:12px;
-cursor:pointer;
-font-size:15px;
-font-weight:600;
-color:white;
-background:linear-gradient(135deg,#00f5ff,#7b2ff7);
-transition:.3s;
-}
+        .response-container {
+            min-height: 100px;
+            padding: 20px;
+            background: rgba(15, 20, 25, 0.5);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #00ff88;
+            word-break: break-all;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            max-height: 300px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            position: relative;
+        }
 
-.btn:hover{
-transform:scale(1.03);
-}
+        .response-container.show {
+            opacity: 1;
+        }
 
-.response{
-margin-top:30px;
-background:#0d1117;
-border-radius:15px;
-padding:20px;
-border:1px solid rgba(255,255,255,.08);
-}
+        .response-container::before {
+            content: '$ ';
+            color: #00d9ff;
+        }
 
-.response h2{
-margin-bottom:15px;
-}
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: #7a8ca0;
+            margin-top: 20px;
+            text-align: center;
+            justify-content: center;
+            height: 20px;
+            overflow: hidden;
+        }
 
-pre{
-white-space:pre-wrap;
-word-wrap:break-word;
-overflow:auto;
-font-size:14px;
-line-height:1.6;
-}
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #7a8ca0;
+        }
 
-.loader{
-display:none;
-text-align:center;
-padding:30px;
-}
+        .dot.loading {
+            background: #00d9ff;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
 
-.spinner{
-width:50px;
-height:50px;
-border:5px solid rgba(255,255,255,.2);
-border-top:5px solid cyan;
-border-radius:50%;
-animation:spin 1s linear infinite;
-margin:auto;
-}
+        .dot.success {
+            background: #00ff88;
+            animation: pulse 1s ease-in-out infinite;
+        }
 
-@keyframes spin{
-100%{
-transform:rotate(360deg);
-}
-}
+        .dot.error {
+            background: #ff3333;
+        }
 
-.stats{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-gap:15px;
-margin-bottom:20px;
-}
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
 
-.stat-box{
-background:rgba(255,255,255,.04);
-padding:20px;
-border-radius:15px;
-text-align:center;
-}
+        .error-message {
+            color: #ff3333;
+            font-size: 13px;
+        }
 
-.stat-value{
-font-size:28px;
-font-weight:bold;
-margin-top:10px;
-color:#00f5ff;
-}
+        .success-message {
+            color: #00ff88;
+            font-size: 13px;
+        }
 
-</style>
+        @media (max-width: 600px) {
+            .card {
+                padding: 32px 24px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .response-container {
+                font-size: 12px;
+            }
+        }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1 class="title">Status Check</h1>
+                <p class="subtitle">Server Status Monitor</p>
+            </div>
 
-<canvas id="bg"></canvas>
+            <button class="btn" id="checkBtn">Check Status</button>
 
-<div class="container">
+            <div class="response-container" id="responseBox"></div>
 
-<h1 class="title">Server Status Dashboard</h1>
-<p class="subtitle">Real-time API Monitoring</p>
+            <div class="status-indicator" id="statusIndicator">
+                <span>Ready to check</span>
+            </div>
+        </div>
+    </div>
 
-<div class="grid">
+    <script>
+        const checkBtn = document.getElementById('checkBtn');
+        const responseBox = document.getElementById('responseBox');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const API_URL = 'https://status-server-d94n.onrender.com/status/latest';
 
-<div class="card">
-<h3><i class="fa-solid fa-server"></i> Server Health</h3>
-<button class="btn"
-onclick="callAPI('https://status-server-d94n.onrender.com/')">
-Check Server
-</button>
-</div>
+        checkBtn.addEventListener('click', async () => {
+            // Disable button and show loading state
+            checkBtn.disabled = true;
+            checkBtn.classList.add('loading');
+            responseBox.textContent = '';
+            responseBox.classList.remove('show');
+            
+            statusIndicator.innerHTML = '<span class="dot loading"></span><span>Fetching status...</span>';
 
-<div class="card">
-<h3><i class="fa-solid fa-clock"></i> Latest Status</h3>
-<button class="btn"
-onclick="callAPI('https://status-server-d94n.onrender.com/status/latest')">
-Get Latest Status
-</button>
-</div>
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
 
-<div class="card">
-<h3><i class="fa-solid fa-list"></i> All Entries</h3>
-<button class="btn"
-onclick="callAPI('https://status-server-d94n.onrender.com/status/all')">
-Get All Entries
-</button>
-</div>
+                // Format and display the response
+                const formattedData = JSON.stringify(data, null, 2);
+                responseBox.textContent = formattedData;
+                responseBox.classList.add('show');
 
-<div class="card">
-<h3><i class="fa-solid fa-filter"></i> Last 10 Entries</h3>
-<button class="btn"
-onclick="callAPI('https://status-server-d94n.onrender.com/status/all?limit=10')">
-Get Last 10
-</button>
-</div>
-
-<div class="card">
-<h3><i class="fa-solid fa-chart-simple"></i> Summary</h3>
-<button class="btn"
-onclick="getSummary()">
-Get Summary Stats
-</button>
-</div>
-
-</div>
-
-<div class="stats" id="stats"></div>
-
-<div class="loader" id="loader">
-<div class="spinner"></div>
-<p style="margin-top:15px;">Loading...</p>
-</div>
-
-<div class="response">
-<h2>Response</h2>
-<pre id="output">Click any button...</pre>
-</div>
-
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-<script>
-
-// ================== THREE JS BACKGROUND ==================
-
-const scene = new THREE.Scene();
-
-const camera = new THREE.PerspectiveCamera(
-75,
-window.innerWidth/window.innerHeight,
-0.1,
-1000
-);
-
-const renderer = new THREE.WebGLRenderer({
-canvas:document.getElementById("bg"),
-alpha:true
-});
-
-renderer.setSize(window.innerWidth,window.innerHeight);
-
-const geometry = new THREE.TorusKnotGeometry(10,3,100,16);
-
-const material = new THREE.MeshBasicMaterial({
-wireframe:true
-});
-
-const mesh = new THREE.Mesh(geometry,material);
-
-scene.add(mesh);
-
-camera.position.z = 30;
-
-function animate(){
-requestAnimationFrame(animate);
-
-mesh.rotation.x += 0.002;
-mesh.rotation.y += 0.003;
-
-renderer.render(scene,camera);
-}
-
-animate();
-
-window.addEventListener("resize",()=>{
-renderer.setSize(window.innerWidth,window.innerHeight);
-camera.aspect=window.innerWidth/window.innerHeight;
-camera.updateProjectionMatrix();
-});
-
-// ================== API ==================
-
-const output=document.getElementById("output");
-const loader=document.getElementById("loader");
-
-async function callAPI(url){
-
-loader.style.display="block";
-output.textContent="";
-
-try{
-
-const response=await fetch(url);
-
-const data=await response.json();
-
-output.textContent=
-JSON.stringify(data,null,2);
-
-}
-catch(error){
-
-output.textContent=
-"Error:\n"+error.message;
-
-}
-
-loader.style.display="none";
-}
-
-async function getSummary(){
-
-loader.style.display="block";
-output.textContent="";
-
-try{
-
-const response=await fetch(
-'https://status-server-d94n.onrender.com/status/summary'
-);
-
-const data=await response.json();
-
-output.textContent=
-JSON.stringify(data,null,2);
-
-const stats=document.getElementById("stats");
-
-stats.innerHTML="";
-
-for(const key in data){
-
-stats.innerHTML+=`
-<div class="stat-box">
-<div>${key}</div>
-<div class="stat-value">${data[key]}</div>
-</div>
-`;
-
-}
-
-}
-catch(error){
-
-output.textContent=
-"Error:\n"+error.message;
-
-}
-
-loader.style.display="none";
-}
-
-</script>
-
+                if (response.ok) {
+                    statusIndicator.innerHTML = '<span class="dot success"></span><span class="success-message">Status retrieved successfully</span>';
+                } else {
+                    statusIndicator.innerHTML = '<span class="dot error"></span><span class="error-message">Server returned an error</span>';
+                }
+            } catch (error) {
+                responseBox.textContent = `Error: ${error.message}\n\nMake sure the server is accessible and CORS is enabled.`;
+                responseBox.classList.add('show');
+                statusIndicator.innerHTML = '<span class="dot error"></span><span class="error-message">Failed to fetch status</span>';
+            } finally {
+                // Re-enable button and remove loading state
+                checkBtn.disabled = false;
+                checkBtn.classList.remove('loading');
+            }
+        });
+    </script>
 </body>
 </html>
